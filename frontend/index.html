@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scrabble Board</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Scrabble Wizard</h1>
+        
+        <div class="controls">
+            <button class="btn btn-secondary" onclick="clearBoard()">Clear Board</button>
+            <button class="btn btn-success" onclick="analyzeBoard()">Analyze with AI</button>
+        </div>
+
+        <div class="scrabble-board" id="scrabbleBoard"></div>
+        
+        <div class="player-hand-section">
+            <h3>Your Hand</h3>
+            <div class="player-hand" id="playerHand"></div>
+        </div>
+        
+        <div class="status" id="status">Click on a tile and type a letter to place it</div>
+        
+        <div class="instructions">
+            <strong>How to use:</strong> Click on any tile to select it, then type a letter (A-Z) to place it. 
+            Use arrow keys to navigate between tiles. Press Backspace or Delete to clear a selected tile. 
+            The board includes special tiles: Pink (Double Word), Red (Triple Word), Light Blue (Double Letter), Blue (Triple Letter), and Gold (Center Star).
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script src="api.js"></script>
+</body>
+</html>
