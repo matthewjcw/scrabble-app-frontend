@@ -1,9 +1,10 @@
+import { callScrabbleApi } from './api.js';
 let selectedTile = null;
 let selectedHandTile = null;
 let boardState = Array(15).fill().map(() => Array(15).fill(''));
 let handState = Array(7).fill('');
 
-// Special tile positions (0-indexed)
+
 const specialTiles = {
     'double-word': [
         [1, 1], [2, 2], [3, 3], [4, 4], [10, 10], [11, 11], [12, 12], [13, 13],
@@ -24,8 +25,7 @@ const specialTiles = {
     'center': [[7, 7]]
 };
 
-// Returns a 2D array representing the board with score bonuses for each tile
-// Each cell is an object: { bonus: 'center' | 'triple-word' | 'double-word' | 'triple-letter' | 'double-letter' | null }
+
 function getBoardBonusArray() {
     const boardBonuses = Array(15).fill().map(() => Array(15).fill(null));
     for (let row = 0; row < 15; row++) {
@@ -48,9 +48,9 @@ function getBoardBonusArray() {
     return boardBonuses;
 }
 
-// Returns a 2D array of the current board letters ('' for empty, or the letter)
+
 function getBoardLetterArray() {
-    // Deep copy to avoid mutation
+    
     return boardState.map(row => row.slice());
 }
 
@@ -64,7 +64,7 @@ function createBoard() {
             tile.dataset.row = row;
             tile.dataset.col = col;
             
-            // Add special tile classes
+           
             const pos = [row, col];
             if (specialTiles['center'].some(p => p[0] === row && p[1] === col)) {
                 tile.classList.add('center');
@@ -104,7 +104,7 @@ function createPlayerHand() {
 }
 
 function selectTile(tile, row, col) {
-    // Remove previous selections
+    
     if (selectedTile) {
         selectedTile.classList.remove('selected');
     }
@@ -120,7 +120,7 @@ function selectTile(tile, row, col) {
 }
 
 function selectHandTile(handTile, index) {
-    // Remove previous selections
+    
     if (selectedTile) {
         selectedTile.classList.remove('selected');
         selectedTile = null;
@@ -136,11 +136,11 @@ function selectHandTile(handTile, index) {
 }
 
 function handleKeyPress(event) {
-    // Handle board tile selection
+    
     if (selectedTile) {
         const key = event.key.toUpperCase();
         
-        // Handle arrow key navigation for board
+        
         if (event.key === 'ArrowUp' || event.key === 'ArrowDown' || 
             event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
             event.preventDefault();
@@ -172,7 +172,7 @@ function handleKeyPress(event) {
             return;
         }
         
-        // Handle letter input for board
+       
         if (/^[A-Z]$/.test(key)) {
             const row = parseInt(selectedTile.dataset.row);
             const col = parseInt(selectedTile.dataset.col);
@@ -192,7 +192,7 @@ function handleKeyPress(event) {
             selectedTile.classList.remove('has-letter');
             selectedTile.classList.add('selected');
             
-            // Restore special tile labels
+           
             if (specialTiles['center'].some(p => p[0] === row && p[1] === col)) {
                 selectedTile.innerHTML = '★';
             } else if (specialTiles['triple-word'].some(p => p[0] === row && p[1] === col)) {
@@ -209,11 +209,11 @@ function handleKeyPress(event) {
         }
     }
     
-    // Handle hand tile selection
+    
     if (selectedHandTile) {
         const key = event.key.toUpperCase();
         
-        // Handle arrow key navigation for hand
+        
         if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
             event.preventDefault();
             
@@ -233,7 +233,7 @@ function handleKeyPress(event) {
             return;
         }
         
-        // Handle letter input for hand
+        
         if (/^[A-Z]$/.test(key)) {
             const index = parseInt(selectedHandTile.dataset.index);
             
@@ -256,14 +256,14 @@ function handleKeyPress(event) {
     }
 }
 
-function clearBoard() {
+window.clearBoard = function() {
     if (confirm('Are you sure you want to clear the entire board?')) {
         const tiles = document.querySelectorAll('.tile');
         tiles.forEach(tile => {
             tile.textContent = '';
             tile.classList.remove('has-letter', 'selected');
             
-            // Restore special tile labels
+            
             const row = parseInt(tile.dataset.row);
             const col = parseInt(tile.dataset.col);
             
@@ -286,7 +286,7 @@ function clearBoard() {
     }
 }
 
-function analyzeBoard() {
+window.analyzeBoard = function() {
     const letters = boardState.flat().filter(letter => letter !== '');
     const handLetters = handState.filter(letter => letter !== '');
     
@@ -295,25 +295,17 @@ function analyzeBoard() {
         return;
     }
 
+    
+    const tilesOnBoard = boardState.map(row => 
+        row.map(cell => cell === '' ? null : cell)
+    );
+    
+    
+    const playerHand = handState.map(tile => tile === '' ? null : tile);
+
     const body = {
-  playerHand: ["R", "A", "F", "E", null, "S", "T"],
-  tilesOnBoard: [
-    [null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],
-    [null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],
-    [null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],
-    [null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],
-    [null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],
-    [null,null,null,null,null,null,null,"H",null,null,null,null,null,null,null],
-    [null,null,null,null,null,null,"C","A","T",null,null,null,null,null,null],
-    [null,null,null,null,null,null,null,"P",null,null,null,null,null,null,null],
-    [null,null,null,null,null,null,null,"P","O","T",null,null,null,null,null],
-    [null,null,null,null,null,null,null,"Y",null,null,null,null,null,null,null],
-    [null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],
-    [null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],
-    [null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],
-    [null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],
-    [null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]
-        ]
+        playerHand: playerHand,
+        tilesOnBoard: tilesOnBoard
     };
 
     callScrabbleApi(body)
@@ -324,19 +316,16 @@ function analyzeBoard() {
         console.error('Error:', error);
       });
 
-    //updateStatus(`AI analysis feature coming soon! Board has ${letters.length} letters, hand has ${handLetters.length} letters.`);
 }
 
 function updateStatus(message) {
     document.getElementById('status').textContent = message;
 }
 
-// Initialize the board when DOM is loaded
 document.addEventListener('DOMContentLoaded', () => {
     createBoard();
     createPlayerHand();
     
-    // Add global keyboard listener
     document.addEventListener('keydown', handleKeyPress);
     
     updateStatus('Scrabble board ready! Click on a tile and type a letter to place it.');
